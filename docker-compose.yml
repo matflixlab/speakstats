@@ -1,0 +1,39 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - WHISPER_SERVER_URL=http://whisper:8080
+      - UPLOAD_DIR=/app/uploads
+      - MAX_FILE_SIZE_MB=100
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      whisper:
+        condition: service_healthy
+    networks:
+      - internal
+
+  whisper:
+    image: ghcr.io/ggerganov/whisper.cpp:main
+    entrypoint: ["/app/build/bin/whisper-server"]
+    command: ["--model", "/models/ggml-base.en.bin", "--host", "0.0.0.0", "--port", "8080"]
+    volumes:
+      - ./models:/models
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - internal
+    # NOT exposed to host - only accessible from internal network
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  uploads:

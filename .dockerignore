@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.gitignore
+uploads
+models
+*.md
+.env.local
+.env
+.vscode
+.kiro
