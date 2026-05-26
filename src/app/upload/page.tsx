@@ -4,11 +4,13 @@ import { useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import FileUploader from '@/components/FileUploader';
+import { AudioRecorder } from '@/components/AudioRecorder';
 import LoadingState from '@/components/LoadingState';
 import { ACCEPTED_MIME_TYPES, MAX_FILE_SIZE_MB } from '@/constants';
 
 export default function UploadPage() {
   const router = useRouter();
+  const [activeTab, setActiveTab] = useState<'upload' | 'record'>('upload');
   const [file, setFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -94,6 +96,11 @@ export default function UploadPage() {
     }
   }, [router, simulateProgress, stopProgress]);
 
+  const handleRecordingComplete = useCallback((blob: Blob, filename: string) => {
+    const recordedFile = new File([blob], filename, { type: blob.type });
+    handleFileSelected(recordedFile);
+  }, [handleFileSelected]);
+
   return (
     <main className="flex min-h-screen flex-col items-center px-4 py-12 sm:py-16">
       <div className="w-full max-w-xl">
@@ -125,17 +132,69 @@ export default function UploadPage() {
           Select a file to analyze your speech patterns, word frequency, and filler word usage.
         </p>
 
-        <div className="mt-8">
+        {/* Tab toggle */}
+        <div className="mt-8" role="tablist" aria-label="Input method">
+          <div className="flex border-b border-gray-200">
+            <button
+              role="tab"
+              id="tab-upload"
+              aria-selected={activeTab === 'upload'}
+              aria-controls="tabpanel-upload"
+              onClick={() => setActiveTab('upload')}
+              className={`px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-t ${
+                activeTab === 'upload'
+                  ? 'text-blue-600 border-b-2 border-blue-600'
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              Upload
+            </button>
+            <button
+              role="tab"
+              id="tab-record"
+              aria-selected={activeTab === 'record'}
+              aria-controls="tabpanel-record"
+              onClick={() => setActiveTab('record')}
+              className={`px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-t ${
+                activeTab === 'record'
+                  ? 'text-blue-600 border-b-2 border-blue-600'
+                  : 'text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              Record
+            </button>
+          </div>
+        </div>
+
+        {/* Tab panels */}
+        <div className="mt-6">
           {isAnalyzing ? (
             <LoadingState />
+          ) : activeTab === 'upload' ? (
+            <div
+              role="tabpanel"
+              id="tabpanel-upload"
+              aria-labelledby="tab-upload"
+            >
+              <FileUploader
+                onFileSelected={handleFileSelected}
+                isUploading={isUploading}
+                progress={progress}
+                acceptedTypes={ACCEPTED_MIME_TYPES}
+                maxSizeMB={MAX_FILE_SIZE_MB}
+              />
+            </div>
           ) : (
-            <FileUploader
-              onFileSelected={handleFileSelected}
-              isUploading={isUploading}
-              progress={progress}
-              acceptedTypes={ACCEPTED_MIME_TYPES}
-              maxSizeMB={MAX_FILE_SIZE_MB}
-            />
+            <div
+              role="tabpanel"
+              id="tabpanel-record"
+              aria-labelledby="tab-record"
+            >
+              <AudioRecorder
+                onRecordingComplete={handleRecordingComplete}
+                isProcessing={isUploading || isAnalyzing}
+              />
+            </div>
           )}
         </div>
 

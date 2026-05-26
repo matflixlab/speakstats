@@ -23,10 +23,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate MIME type
-    if (!ACCEPTED_MIME_TYPES.includes(file.type)) {
+    // Validate MIME type (strip codec parameters like ";codecs=opus" before checking)
+    const baseMimeType = file.type.split(';')[0].trim();
+    if (!ACCEPTED_MIME_TYPES.includes(baseMimeType)) {
       return NextResponse.json<ErrorResponse>(
-        { error: `Invalid file type: ${file.type}. Accepted: mp3, wav, m4a, mp4`, code: 'INVALID_FILE_TYPE' },
+        { error: `Invalid file type: ${file.type}. Accepted: mp3, wav, m4a, mp4, webm`, code: 'INVALID_FILE_TYPE' },
         { status: 400 }
       );
     }

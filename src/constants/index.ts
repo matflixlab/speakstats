@@ -22,6 +22,7 @@ export const ACCEPTED_MIME_TYPES: string[] = [
   'audio/wav',
   'audio/x-m4a',
   'video/mp4',
+  'audio/webm',
 ];
 
 export const MAX_FILE_SIZE_MB = 100;
@@ -31,6 +32,7 @@ export const FILE_EXTENSION_TO_MIME: Record<string, string> = {
   '.wav': 'audio/wav',
   '.m4a': 'audio/x-m4a',
   '.mp4': 'video/mp4',
+  '.webm': 'audio/webm',
 };
 
 export const MIME_TO_FILE_EXTENSION: Record<string, string> = {
@@ -38,4 +40,7 @@ export const MIME_TO_FILE_EXTENSION: Record<string, string> = {
   'audio/wav': '.wav',
   'audio/x-m4a': '.m4a',
   'video/mp4': '.mp4',
+  'audio/webm': '.webm',
 };
+
+export const MAX_RECORDING_DURATION_SECONDS = 3600;
